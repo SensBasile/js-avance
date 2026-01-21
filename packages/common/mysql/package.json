@@ -1,0 +1,9 @@
+{
+  "name": "@wtd/common-mysql",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "mysql2": "^3.9.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "wtd-poker-manager",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.11.0",
+  "workspaces": [
+    "packages/common/*",
+    "packages/services/*"
+  ],
+  "scripts": {
+    "start": "concurrently \"yarn:start:*\" --names \"GATEWAY,AUTH,TOURNAMENT\" --prefix-colors \"blue,magenta,yellow\"",
+    "start:gateway": "yarn workspace @wtd/api-gateway start",
+    "start:auth": "yarn workspace @wtd/auth-service start",
+    "start:tournament": "yarn workspace @wtd/tournament-service start",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@wtd/common-redis",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "redis": "^4.6.0"
+  }
+}
