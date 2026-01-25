@@ -1,9 +1,9 @@
 {
-  "name": "@wtd/common-redis",
+  "name": "@wtd/common-valkey",
   "version": "1.0.0",
   "type": "module",
   "main": "src/index.js",
   "dependencies": {
-    "redis": "^4.6.0"
+    "iovalkey": "^0.3.0"
   }
 }

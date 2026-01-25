@@ -1,26 +1,61 @@
-import express from 'express';
-import { createProxyMiddleware } from 'http-proxy-middleware';
+import Fastify from 'fastify';
+import proxy from '@fastify/http-proxy';
+import jwt from 'jsonwebtoken';
 import { logger } from '@wtd/common-utils';
 
-const app = express();
+const fastify = Fastify({ logger: false });
 const PORT = 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 
-// Redirection vers Auth Service
-app.use('/auth', createProxyMiddleware({
-    target: 'http://localhost:3002',
-    changeOrigin: true,
-    pathRewrite: { '^/auth': '' }
-}));
+const authenticate = async (req, reply) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      throw new Error('No token provided');
+    }
 
-// Redirection vers Tournament Service
-app.use('/api', createProxyMiddleware({
-    target: 'http://localhost:3001',
-    changeOrigin: true,
-    pathRewrite: { '^/api': '' } // /api/tournaments -> /tournaments
-}));
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, JWT_SECRET);
 
-app.get('/', (req, res) => res.send('API Gateway Ready'));
+    req.headers['x-user-id'] = decoded.id;
+    req.headers['x-user-role'] = decoded.role;
+    req.headers['x-user-alias'] = decoded.alias;
 
-app.listen(PORT, () => {
-    logger('GATEWAY', `Démarré sur http://localhost:${PORT}`);
+  } catch (err) {
+    logger('GATEWAY', `Auth failed: ${err.message}`);
+    return reply.code(401).send({ error: 'Unauthorized', message: err.message });
+  }
+};
+
+
+// Requests to http://gateway:3000/auth/login -> http://auth-service:3002/login
+fastify.register(proxy, {
+  upstream: 'http://localhost:3002',
+  prefix: '/auth',
+  rewritePrefix: '',
+  http2: false
 });
+
+// Requests to http://gateway:3000/api/tournaments -> http://tournament-service:3001/tournaments
+fastify.register(proxy, {
+  upstream: 'http://localhost:3001',
+  prefix: '/api',
+  rewritePrefix: '',
+  preHandler: authenticate
+});
+
+// Health Check
+fastify.get('/', async () => 'API Gateway Ready');
+
+// Start
+const start = async () => {
+  try {
+    await fastify.listen({ port: PORT, host: '0.0.0.0' });
+    logger('GATEWAY', `Running on http://localhost:${PORT}`);
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
+  }
+};
+
+void start();

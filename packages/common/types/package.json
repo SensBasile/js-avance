@@ -2,7 +2,5 @@
   "name": "@wtd/common-types",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/index.js",
-  "dependencies": {
-  }
+  "main": "src/index.js"
 }

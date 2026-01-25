@@ -8,8 +8,8 @@
   },
   "dependencies": {
     "@wtd/common-mysql": "1.0.0",
-    "@wtd/common-redis": "1.0.0",
     "@wtd/common-utils": "1.0.0",
+    "@wtd/common-valkey": "1.0.0",
     "express": "^4.18.0"
   }
 }

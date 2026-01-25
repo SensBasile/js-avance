@@ -1,6 +1,6 @@
 import express from 'express';
 import { db } from '@wtd/common-mysql';
-import { redis } from '@wtd/common-redis';
+import {valkey } from '@wtd/common-valkey';
 import { logger } from '@wtd/common-utils';
 
 const app = express();
@@ -37,15 +37,14 @@ app.post('/tournaments', async (req, res) => {
     }
 });
 
-// Initialiser la DB (juste pour la démo)
 const initDB = async () => {
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS tournaments (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            name VARCHAR(255) NOT NULL,
-            created_at DATETIME
-        )
-    `);
+  await db.initialize()
+    .then(() => {
+      console.log("🔌 TypeORM DataSource has been initialized!");
+    })
+    .catch((err) => {
+      console.error("Error during Data Source initialization:", err);
+    });
     logger('TOURNAMENT', 'Table tournaments vérifiée');
 };
 

@@ -8,7 +8,7 @@
     "packages/services/*"
   ],
   "scripts": {
-    "start": "concurrently \"yarn:start:*\" --names \"GATEWAY,AUTH,TOURNAMENT\" --prefix-colors \"blue,magenta,yellow\"",
+    "start": "concurrently \"yarn:start:*\" --names \"GATEWAY,AUTH,TOURNAMENT,CHRONO\" --prefix-colors \"blue,magenta,yellow\"",
     "start:gateway": "yarn workspace @wtd/api-gateway start",
     "start:auth": "yarn workspace @wtd/auth-service start",
     "start:tournament": "yarn workspace @wtd/tournament-service start",

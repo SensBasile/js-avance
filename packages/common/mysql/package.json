@@ -4,6 +4,8 @@
   "type": "module",
   "main": "src/index.js",
   "dependencies": {
-    "mysql2": "^3.9.0"
+    "@wtd/common-types": "1.0.0",
+    "mysql2": "^3.9.0",
+    "typeorm": "^0.3.28"
   }
 }
