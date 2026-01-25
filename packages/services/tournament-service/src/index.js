@@ -1,54 +1,117 @@
-import express from 'express';
+import Fastify from 'fastify';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import { db } from '@wtd/common-mysql';
-import {valkey } from '@wtd/common-valkey';
+import { valkey } from '@wtd/common-valkey';
 import { logger } from '@wtd/common-utils';
 
-const app = express();
+const fastify = Fastify({
+  logger: false,
+  ajv: {
+    customOptions: {
+      keywords: ['example']
+    }
+  }
+});
 const PORT = 3001;
 
-app.use(express.json());
-
-// Endpoint de santé
-app.get('/', (req, res) => {
-    res.json({ service: 'Tournament Service', status: 'online' });
+await fastify.register(swagger, {
+  swagger: {
+    info: {
+      title: 'Tournament Service',
+      description: 'API for creating and managing tournaments',
+      version: '1.0.0',
+    },
+    tags: [
+      { name: 'Tournaments', description: 'Tournament management endpoints' }
+    ],
+  }
 });
 
-// Créer un tournoi (Exemple slide )
-app.post('/tournaments', async (req, res) => {
-    const { name, structure } = req.body;
+await fastify.register(swaggerUi, {
+  routePrefix: '/documentation',
+});
 
-    try {
-        // 1. Sauvegarde en DB
-        const [result] = await db.query(
-            'INSERT INTO tournaments (name, created_at) VALUES (?, NOW())',
-            [name]
-        );
-        const id = result.insertId;
-
-        // 2. Mise en cache Redis (Ex: État du tournoi)
-        await redis.set(`tournament:${id}:status`, 'REGISTERING');
-
-        logger('TOURNAMENT', `Nouveau tournoi créé: ${name} (ID: ${id})`);
-
-        res.status(201).json({ id, name, status: 'REGISTERING' });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Erreur création tournoi' });
+fastify.get('/', {
+  schema: {
+    description: 'Service Health Check',
+    tags: ['System'],
+    response: {
+      200: {
+        type: 'object',
+        properties: {
+          service: { type: 'string' },
+          status: { type: 'string' }
+        }
+      }
     }
+  }
+}, async () => {
+  return { service: 'Tournament Service', status: 'online' };
 });
 
-const initDB = async () => {
-  await db.initialize()
-    .then(() => {
-      console.log("🔌 TypeORM DataSource has been initialized!");
-    })
-    .catch((err) => {
-      console.error("Error during Data Source initialization:", err);
-    });
-    logger('TOURNAMENT', 'Table tournaments vérifiée');
+// Create Tournament
+fastify.post('/tournaments', {
+  schema: {
+    description: 'Create a new tournament',
+    tags: ['Tournaments'],
+    body: {
+      type: 'object',
+      required: ['name', 'structure'],
+      properties: {
+        name: { type: 'string', example: 'Winter Cup 2024' },
+        structure: { type: 'string', example: 'single-elimination' } // Adjust type if object
+      }
+    },
+    response: {
+      201: {
+        description: 'Tournament created successfully',
+        type: 'object',
+        properties: {
+          id: { type: 'number' },
+          name: { type: 'string' },
+          status: { type: 'string' }
+        }
+      },
+      500: {
+        type: 'object',
+        properties: {
+          error: { type: 'string' }
+        }
+      }
+    }
+  }
+}, async (req, reply) => {
+  const { name, structure } = req.body;
+
+  try {
+
+    const id = result.insertId || result[0]?.insertId;
+
+    await valkey.set(`tournament:${id}:status`, 'REGISTERING');
+
+    logger('TOURNAMENT', `Nouveau tournoi créé: ${name} (ID: ${id})`);
+
+    return reply.code(201).send({ id, name, status: 'REGISTERING' });
+
+  } catch (error) {
+    fastify.log.error(error);
+    return reply.code(500).send({ error: 'Erreur création tournoi' });
+  }
+});
+
+const start = async () => {
+  try {
+    await db.initialize();
+    logger('DB', 'TypeORM DataSource has been initialized!');
+
+    await fastify.listen({ port: PORT, host: '0.0.0.0' });
+    logger('TOURNAMENT', `Service running on http://localhost:${PORT}`);
+    logger('TOURNAMENT', `Docs available at http://localhost:${PORT}/documentation`);
+  } catch (err) {
+    logger('TOURNAMENT', `Startup Error: ${err.message}`);
+    process.exit(1);
+  }
 };
 
-app.listen(PORT, async () => {
-    await initDB();
-    logger('TOURNAMENT', `Service démarré sur le port ${PORT}`);
-});
+void start();

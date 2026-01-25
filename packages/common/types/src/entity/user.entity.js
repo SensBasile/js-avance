@@ -16,12 +16,16 @@ export const User = new EntitySchema({
     password: {
       type: "text"
     },
-    chips: {
-      type: "int"
-    },
     role: {
       type: "enum",
       enum: ["user", "admin"],
+    }
+  },
+  relations: {
+    tournamentParticipations: {
+      target: "TournamentParticipant",
+      type: "one-to-many",
+      inverseSide: "user"
     }
   }
 });

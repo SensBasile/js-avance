@@ -1,5 +1,4 @@
 import { EntitySchema } from "typeorm";
-import {User} from "./user.entity.js";
 
 export const Tournament = new EntitySchema({
   name: "Tournament",
@@ -13,14 +12,13 @@ export const Tournament = new EntitySchema({
     name: {
       type: 'varchar',
       length: 32,
-
     },
   },
   relations: {
-    users: {
-      target: "User",
-      type: "many-to-many",
-      joinTable: true,
+    participants: {
+      target: "TournamentParticipant",
+      type: "one-to-many",
+      inverseSide: "tournament",
       cascade: true,
     },
     blinds: {
@@ -29,4 +27,4 @@ export const Tournament = new EntitySchema({
       cascade: true,
     }
   }
-})
+});

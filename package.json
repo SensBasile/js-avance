@@ -12,6 +12,7 @@
     "start:gateway": "yarn workspace @wtd/api-gateway start",
     "start:auth": "yarn workspace @wtd/auth-service start",
     "start:tournament": "yarn workspace @wtd/tournament-service start",
+    "start:chrono": "yarn workspace @wtd/chrono-service start",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down"
   },

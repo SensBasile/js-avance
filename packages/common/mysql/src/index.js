@@ -11,7 +11,7 @@ export const db = new DataSource({
   database: process.env.DB_NAME || "wtd",
   synchronize: true,
   logging: false,
-  entities: [entities.User, entities.Tournament, entities.Blind],
+  entities: [entities.User, entities.Tournament, entities.Blind, entities.TournamentParticipant],
   subscribers: [],
   migrations: [],
   extra: {
