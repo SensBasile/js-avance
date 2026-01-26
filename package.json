@@ -8,11 +8,12 @@
     "packages/services/*"
   ],
   "scripts": {
-    "start": "concurrently \"yarn:start:*\" --names \"GATEWAY,AUTH,TOURNAMENT,CHRONO\" --prefix-colors \"blue,magenta,yellow\"",
+    "start": "concurrently \"yarn:start:*\" --names \"GATEWAY,AUTH,TOURNAMENT,CHRONO,TABLE\" --prefix-colors \"blue,magenta,yellow\"",
     "start:gateway": "yarn workspace @wtd/api-gateway start",
     "start:auth": "yarn workspace @wtd/auth-service start",
     "start:tournament": "yarn workspace @wtd/tournament-service start",
     "start:chrono": "yarn workspace @wtd/chrono-service start",
+    "start:table": "yarn workspace @wtd/table-service start",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down"
   },

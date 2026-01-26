@@ -12,4 +12,6 @@ client.on('connect', () => {
   console.log('🔌 Valkey Client initialized');
 });
 
-export const valkey = client;
+const valkey = client;
+export const subClient = valkey.duplicate();
+export const pubClient = valkey.duplicate();

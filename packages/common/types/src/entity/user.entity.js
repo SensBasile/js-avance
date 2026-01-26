@@ -22,10 +22,10 @@ export const User = new EntitySchema({
     }
   },
   relations: {
-    tournamentParticipations: {
+    tournaments: {
       target: "TournamentParticipant",
       type: "one-to-many",
       inverseSide: "user"
-    }
+    },
   }
 });

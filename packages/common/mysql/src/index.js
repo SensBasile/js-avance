@@ -1,6 +1,6 @@
 import { DataSource } from "typeorm";
-import "reflect-metadata"; // Required for TypeORM
-import {entities} from "@wtd/common-types"
+import "reflect-metadata";
+import {Blind, Table, Tournament, TournamentAdmin, TournamentParticipant, User} from "@wtd/common-types"
 
 export const db = new DataSource({
   type: "mysql",
@@ -11,7 +11,7 @@ export const db = new DataSource({
   database: process.env.DB_NAME || "wtd",
   synchronize: true,
   logging: false,
-  entities: [entities.User, entities.Tournament, entities.Blind, entities.TournamentParticipant],
+  entities: [User, Tournament, Blind, TournamentAdmin, TournamentParticipant, Table],
   subscribers: [],
   migrations: [],
   extra: {

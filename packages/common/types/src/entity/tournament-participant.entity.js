@@ -12,10 +12,13 @@ export const TournamentParticipant = new EntitySchema({
       type: "int",
       primary: true,
     },
-    // Here is your extra column
     chips: {
       type: "int",
       default: 0
+    },
+    tableId: {
+      type: "int",
+      nullable: true,
     }
   },
   relations: {
@@ -30,6 +33,11 @@ export const TournamentParticipant = new EntitySchema({
       type: "many-to-one",
       joinColumn: { name: "userId" },
       onDelete: "CASCADE"
+    },
+    table: {
+      target: "Table",
+      type: "many-to-one",
+      joinColumn: { name: "tableId" },
     }
   }
 });

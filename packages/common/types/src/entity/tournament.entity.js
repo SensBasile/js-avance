@@ -21,10 +21,21 @@ export const Tournament = new EntitySchema({
       inverseSide: "tournament",
       cascade: true,
     },
+    admins: {
+      target: "TournamentAdmin",
+      type: "one-to-many",
+      inverseSide: "tournament",
+      cascade: true,
+    },
     blinds: {
       target: "Blind",
       type: "one-to-many",
       cascade: true,
+    },
+    tables: {
+      target: "Table",
+      type: "one-to-many",
+      inverseSide: "tournament",
     }
   }
 });
